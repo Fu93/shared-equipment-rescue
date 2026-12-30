@@ -4,20 +4,20 @@
 
 # Shared Equipment Rescue
 
-When a shared microscope fails, a facility manager needs to know which bookings can move, which constraints matter and who can approve the replacement plan.
+When a microscope breaks down, Shared Equipment Rescue finds the affected bookings and proposes new slots. The lab manager can review each move and approve the revised schedule as a whole.
 
 [Try the simulation](https://shared-equipment-rescue.onrender.com) · [Full bilingual guide](docs/REFERENCE.md#shared-equipment-rescue) · [Engineering decisions](docs/ENGINEERING_DECISIONS.md)
 
-![The proposed plan waits for the manager to confirm](docs/screenshots/_shot_4_elicit.png)
+![The manager reviews a proposed schedule before confirming it](docs/screenshots/_shot_4_elicit.png)
 
-## Try cancelling a plan
+## Reschedule two bookings
 
-Report **Confocal A is down until 4pm** on a fresh board. The outage affects bookings B2 and B4. Review plan P1, choose **Apply P1** and cancel. No booking should move. Apply again and confirm to see the two changes.
+On a fresh board, enter **Confocal A is down until 4pm**. The system identifies bookings B2 and B4 and proposes plan P1. Select **Apply P1** to review both moves. Try **Cancel** first, then apply the plan again and select **Confirm**.
 
-| Board | What the manager can verify |
+| Board | What changes |
 |---|---|
-| v1 | Original bookings |
-| v2 | Outage recorded. Cancelling leaves both blocked bookings in place. |
+| v1 | Chen and Wang have their original bookings. |
+| v2 | The outage is recorded. Cancelling keeps both bookings in their original slots. |
 | v3 | Chen moves to Confocal B at 11:15. Wang uses Confocal A at 16:00. |
 
 ```mermaid
@@ -27,11 +27,15 @@ flowchart LR
   Confirmation -->|cancel| Unchanged
 ```
 
-## Team and evidence
+## How approval works
 
-A teammate led the product concept for the Amazon Developer Hackathon. Hao En Fu handled implementation and testing with AI coding assistance. The [engine](mcp_server/engine.py) checks scheduling constraints. The [server tests](tests/test_server.py) exercise confirmation and stale plans.
+The [scheduling engine](mcp_server/engine.py) checks equipment and time constraints. The server asks the manager to confirm through MCP, then checks the schedule version again before applying the plan. [Server tests](tests/test_server.py) cover what happens if someone edits the board during review.
 
-The hosted board uses synthetic bookings and a simulated Alexa+ interface. Visitors share its state. Bedrock is off on the hosted demo. For an isolated board, use the [two-terminal setup](docs/REFERENCE.md#start-the-mcp-server-and-the-web-client). Run the core tests in a Python virtual environment.
+A teammate led the product concept for the Amazon Developer Hackathon. I built and tested the scheduling workflow with AI coding tools.
+
+## Try it locally
+
+The hosted demo has a shared board, sample bookings and a simulated Alexa+ interface. For a private board or optional Amazon Bedrock integration, follow the [local setup guide](docs/REFERENCE.md#start-the-mcp-server-and-the-web-client). Run the core tests in a Python virtual environment.
 
 ```sh
 python -m pip install -r requirements-dev.txt
@@ -40,20 +44,20 @@ python -m pytest -q tests/test_engine.py tests/test_server.py tests/test_readme_
 
 # 共享儀器搶救
 
-共用顯微鏡故障時，管理員得先找出受影響的預約，核對可替代的機台和時段，再決定是否同意改期。
+共用顯微鏡故障時，系統會找出受影響的預約，建議可用的機台與時段。實驗室管理員可以逐筆檢查，再一次確認所有改期安排。
 
 [開啟模擬看板](https://shared-equipment-rescue.onrender.com) · [完整雙語指南](docs/REFERENCE.md#共享儀器搶救) · [工程決策](docs/ENGINEERING_DECISIONS.md)
 
-![管理員確認前，重排方案保持待處理](docs/screenshots/_shot_4_elicit.png)
+![管理員在確認前檢視新的排程](docs/screenshots/_shot_4_elicit.png)
 
-## 先試一次取消
+## 試著為兩筆預約改期
 
-在初始看板輸入 **Confocal A is down until 4pm**。系統會找出 B2 和 B4 兩筆預約。檢查 P1，按下 **Apply P1** 再取消。兩筆預約都應留在原位。重新套用並確認後，再核對兩項變更。
+在初始看板輸入 **Confocal A is down until 4pm**。系統會找出 B2 和 B4 兩筆預約，並提出 P1 方案。選擇 **Apply P1** 查看兩筆調整。先按 **Cancel**，再重新套用方案並按 **Confirm**。
 
-| 看板 | 管理員可以查核的結果 |
+| 看板 | 排程變化 |
 |---|---|
-| v1 | 初始預約 |
-| v2 | 系統已記錄故障。取消後，兩筆受影響的預約仍在原位。 |
+| v1 | Chen 和 Wang 各自保有原始預約。 |
+| v2 | 系統已記錄故障。取消方案後，兩筆預約仍在原時段。 |
 | v3 | Chen 改到 11:15 使用 Confocal B，Wang 改到 16:00 使用 Confocal A。 |
 
 ```mermaid
@@ -63,11 +67,15 @@ flowchart LR
   Confirmation -->|cancel| Unchanged
 ```
 
-## 團隊分工與驗證
+## 管理員如何確認改期
 
-這是 Amazon Developer Hackathon 的團隊作品。隊友主導產品構想，Hao En Fu 在 AI 程式工具協助下負責實作與測試。[排程引擎](mcp_server/engine.py)檢查排程限制，[伺服器測試](tests/test_server.py)驗證確認流程和過期方案的處理。
+[排程引擎](mcp_server/engine.py)先核對機台和時段限制。伺服器透過 MCP 請管理員確認，在套用方案前再次核對排程版本。[伺服器測試](tests/test_server.py)涵蓋管理員審閱期間有其他人修改排程的情境。
 
-公開展示使用虛構預約和模擬的 Alexa+ 介面，所有訪客共用看板，Bedrock 預設關閉。若想使用獨立看板，請依[完整指南](docs/REFERENCE.md#共享儀器搶救)開啟兩個終端機。在 Python 虛擬環境可執行以下核心測試。
+這是 Amazon Developer Hackathon 的團隊作品。隊友主導產品構想，我負責排程功能的實作與測試，開發時使用 AI 程式工具。
+
+## 在本機試用
+
+公開展示使用共用看板、範例預約和模擬的 Alexa+ 介面。若想使用獨立看板或串接 Amazon Bedrock，請參考[本機設定指南](docs/REFERENCE.md#啟動-mcp-伺服器與-web-client)。在 Python 虛擬環境中執行以下指令即可測試核心功能。
 
 ```sh
 python -m pip install -r requirements-dev.txt
