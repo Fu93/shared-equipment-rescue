@@ -24,7 +24,7 @@ README = os.path.join(ROOT, "README.md")
 EN_ANCHOR = "# Shared Equipment Rescue\n"
 ZH_ANCHOR = "# 共享儀器搶救\n"
 
-problems = []
+REFERENCE = os.path.join(ROOT, "docs", "REFERENCE.md")
 
 
 def _split(text: str):
@@ -95,8 +95,10 @@ def _numbers(section: str):
     return sorted(set(n for n, _ in nums))
 
 
-def main() -> int:
-    text = open(README, encoding="utf-8").read()
+def check(path: str) -> int:
+    problems = []
+    with open(path, encoding="utf-8") as source:
+        text = source.read()
     if EN_ANCHOR not in text:
         print(f"missing the English section heading {EN_ANCHOR!r}")
         return 1
@@ -147,15 +149,19 @@ def main() -> int:
                         f"zh-only={sorted(zh_nums - en_nums)}")
 
     if problems:
-        print("README i18n drift detected:\n")
+        print(f"{path} i18n drift detected:\n")
         for p in problems:
             print("  -", p)
         print("\nFix the sections so they say the same thing.")
         return 1
-    print(f"README EN/ZH in sync: {len(en_code)} code blocks, "
+    print(f"{os.path.basename(path)} EN/ZH in sync: {len(en_code)} code blocks, "
           f"{len(en_img)} images, {len(en_ids)} identifiers, "
           f"{len(en_nums)} numbers all agree.")
     return 0
+
+
+def main() -> int:
+    return max(check(README), check(REFERENCE))
 
 
 if __name__ == "__main__":
